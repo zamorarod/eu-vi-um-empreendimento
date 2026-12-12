@@ -1,0 +1,14 @@
+{
+  "name": "Eu Vi um Empreendimento",
+  "short_name": "Empreendimento",
+  "description": "Aponte uma obra em construção e ajude a virada do cadastro comercial (uso interno Sabesp).",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F2F5F6",
+  "theme_color": "#0093DD",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

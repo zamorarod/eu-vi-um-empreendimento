@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0093DD">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Empreendimento">
+<title>Eu Vi um Empreendimento</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+  :root{
+    --ink:#0B1F33; --papel:#F2F5F6; --branco:#fff; --fio:#DCE1E4; --muted:#3D4954; --sutil:#5F6B75;
+    --sabesp:#0093DD; --acento:#0072AD; --obra:#C9720E; --obra-bg:#FBEEDC; --ok:#1E7B34; --erro:#C0392B;
+    --display:"Archivo",system-ui,sans-serif; --texto:"IBM Plex Sans",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{font:17.5px/1.55 var(--texto);color:var(--ink);background:#D8DEE1}
+  #tela{max-width:480px;margin:0 auto;min-height:100vh;background:var(--papel);display:flex;flex-direction:column;position:relative}
+  header{background:var(--branco);color:var(--ink);padding:14px 20px 12px;border-bottom:4px solid var(--sabesp);display:flex;align-items:center;gap:14px}
+  header h1{font:800 22px/1.1 var(--display);margin:0;letter-spacing:-.01em}
+  header .sub{font-size:14px;color:var(--sutil);margin-top:2px}
+  main{flex:1;padding:18px 20px 26px;display:flex;flex-direction:column;gap:16px}
+  h2{font:700 22px/1.25 var(--display);margin:4px 0 0;letter-spacing:-.01em}
+  h3.secao{font:700 17px/1.3 var(--texto);margin:2px 0 0}
+  h3.secao .opc{color:var(--sutil);font-weight:500;font-size:14.5px}
+  .ajuda{color:var(--sutil);font-size:15.5px;margin:0}
+  .junto{white-space:nowrap}
+  .passo{display:flex;align-items:center;gap:12px;margin:0}
+  .passo .rotulo{font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--obra);text-transform:uppercase;white-space:nowrap}
+  .passo .trilha{flex:1;display:flex;gap:5px}
+  .passo .seg{height:5px;flex:1;border-radius:3px;background:#DCE1E4}
+  .passo .seg.on{background:var(--obra)}
+  .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:17px;border:0;border-radius:14px;background:var(--acento);color:#fff;font:700 19px var(--texto);cursor:pointer}
+  .btn:active{filter:brightness(.92)}
+  .btn[disabled]{background:#AFBCC4;cursor:not-allowed}
+  .btn.fantasma{background:transparent;color:var(--muted);font-weight:600;padding:10px}
+  .btn-gps{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border:1.5px solid var(--acento);border-radius:12px;background:var(--branco);color:var(--acento);font:600 17px var(--texto);cursor:pointer}
+  .fotos{display:flex;flex-direction:column;gap:12px}
+  .foto-linha{display:grid;grid-template-columns:104px 1fr;gap:13px;align-items:center}
+  .foto-slot{aspect-ratio:4/3;border:2px dashed #A6B3BA;border-radius:14px;background:var(--branco);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--sutil);font-size:13px;cursor:pointer;overflow:hidden;position:relative}
+  .foto-slot .cam{font-size:26px}
+  .foto-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .foto-slot .rm{position:absolute;top:4px;right:4px;background:rgba(11,31,51,.85);color:#fff;border:0;border-radius:50%;width:28px;height:28px;font-size:14px;cursor:pointer;z-index:2}
+  .foto-rotulo b{display:block;font-size:16px}
+  .foto-rotulo span{color:var(--sutil);font-size:14px;line-height:1.35;display:block}
+  #visor{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+  #visor img{max-width:100%;max-height:80vh;border-radius:8px}
+  #visor .dica{color:#fff;font-size:15px;text-align:center}
+  #visor .fechar{background:#fff;color:var(--ink);border:0;border-radius:12px;padding:12px 26px;font:700 17px var(--texto)}
+  .grade2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .opcao{position:relative;border:1.5px solid var(--fio);border-radius:12px;background:var(--branco);padding:13px 10px;font:600 15.5px/1.25 var(--texto);color:var(--ink);cursor:pointer;text-align:center;display:flex;align-items:center;justify-content:center;min-height:52px;transition:border-color .12s, background .12s;box-shadow:0 1px 2px rgba(11,31,51,.04)}
+  .opcao:active{transform:scale(.98)}
+  .opcao.larga{grid-column:1/-1}
+  .opcao.sel{border-color:var(--obra);background:var(--obra-bg);color:#8A4B06;border-width:2px;padding:12.5px 9.5px}
+  .opcao.sel::after{content:"✓";position:absolute;top:-8px;right:-6px;width:22px;height:22px;border-radius:50%;background:var(--obra);color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(11,31,51,.25)}
+  .cartoes2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cartao{position:relative;border:2px solid var(--fio);border-radius:16px;background:var(--branco);padding:14px 10px 12px;font:inherit;cursor:pointer;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;transition:border-color .12s, background .12s;box-shadow:0 1px 2px rgba(11,31,51,.05), 0 4px 12px rgba(11,31,51,.06)}
+  .cartao:active{transform:scale(.98)}
+  .cartao .icone{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#EAF7FF,#CFEBFB);box-shadow:inset 0 0 0 1px rgba(11,31,51,.06)}
+  .cartao .icone svg{width:32px;height:32px}
+  .cartao b{font-size:15px;line-height:1.2;min-height:36px;display:flex;align-items:center}
+  .cartao.sel{border-color:var(--obra);background:var(--obra-bg)}
+  .cartao.sel::after{content:"✓";position:absolute;top:-9px;right:-7px;width:24px;height:24px;border-radius:50%;background:var(--obra);color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(11,31,51,.25)}
+  h3.secao .feito{color:var(--ok);font-weight:800;visibility:hidden}
+  h3.secao.ok .feito{visibility:visible}
+  #mapa{height:230px;border-radius:14px;border:1px solid var(--fio);overflow:hidden}
+  .endereco{display:flex;gap:10px;align-items:flex-start;background:var(--branco);border:1px solid var(--fio);border-radius:12px;padding:13px 15px;font-size:15.5px;color:var(--muted)}
+  .endereco .pin{font-size:18px;line-height:1.2}
+  .endereco b{color:var(--ink)}
+  .chip-un{display:inline-block;background:#E5F4FC;color:#005B8E;font-weight:600;border-radius:8px;padding:2px 9px;font-size:14px}
+  .chip-un.pend{background:#FFF4D6;color:#7a5a00}
+  label{font-weight:600;font-size:16.5px;display:block;margin-bottom:6px}
+  input[type=text],input[type=tel],textarea{width:100%;padding:15px;font:inherit;font-size:17px;border:1.5px solid var(--fio);border-radius:12px;background:var(--branco);color:var(--ink)}
+  input:focus,textarea:focus{outline:2px solid var(--acento);border-color:var(--acento)}
+  textarea{resize:none}
+  .destino{display:flex;gap:12px;align-items:center;background:#E5F4FC;border:1px solid #BFE3F7;border-radius:12px;padding:13px 15px;font-size:15px;color:var(--ink)}
+  .destino b{color:var(--acento)}
+  .destino.fora{background:#FFF4D6;border-color:#E5C877}
+  .nota-lgpd{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--sutil);padding:2px 4px}
+  .status-ok{display:inline-flex;gap:8px;align-items:center;background:#E8F5E9;color:#1E7B34;font-weight:600;font-size:14.5px;border-radius:10px;padding:9px 14px;align-self:center}
+  .status-ok.rascunho{background:#FFF4D6;color:#7a5a00}
+  .recibo{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding-top:22px}
+  .recibo .check{width:92px;height:92px;border-radius:50%;background:#E6F3E9;color:var(--ok);display:flex;align-items:center;justify-content:center;font-size:48px}
+  .recibo h2{font-size:27px}
+  .protocolo{background:var(--ink);color:#fff;border-radius:14px;padding:15px 26px;font:800 24px var(--display);letter-spacing:.04em}
+  .recibo-det{width:100%;background:var(--branco);border:1px solid var(--fio);border-radius:14px;padding:6px 16px;text-align:left;font-size:15.5px}
+  .recibo-det div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid #EDF0F2}
+  .recibo-det div:last-child{border-bottom:0}
+  .recibo-det span{color:var(--sutil)}
+  .recibo-det b{text-align:right}
+  .erro-msg{color:var(--erro);font-size:15.5px;font-weight:600;display:none}
+  footer{padding:0 20px 18px;text-align:center;font-size:12.5px;color:var(--sutil)}
+  .oculta{display:none!important}
+  .hidro-caixa{background:var(--branco);border:1.5px solid var(--fio);border-radius:14px;padding:14px 15px;display:flex;flex-direction:column;gap:10px}
+  .hidro-caixa .ajuda{font-size:14px}
+</style>
+</head>
+<body>
+<div id="tela">
+<header>
+  <div>
+    <h1>Eu Vi um Empreendimento</h1>
+    <div class="sub">Aponte uma obra e ajude a virada do <span class="junto">cadastro comercial</span></div>
+  </div>
+</header>
+
+<!-- TELA 1: fotos -->
+<main id="t1">
+  <p class="passo"><span class="rotulo">Passo 1 de 3 · Fotos</span><span class="trilha"><span class="seg on"></span><span class="seg"></span><span class="seg"></span></span></p>
+  <h2>Registre a obra que <span class="junto">você viu</span></h2>
+  <p class="ajuda">Leva menos de 2 minutos. Só a foto da frente é obrigatória, e as outras ajudam muito a investigação.</p>
+  <div class="fotos">
+    <div class="foto-linha">
+      <div class="foto-slot" id="slot0" role="button" tabindex="0" onclick="abrirCamera(0)"><span class="cam">📷</span><span>Tirar foto</span></div>
+      <div class="foto-rotulo"><b>Frente da obra</b><span>Fachada ou tapume, mostrando o andamento. Sai com data, hora e local.</span></div>
+    </div>
+    <div class="foto-linha">
+      <div class="foto-slot" id="slot1" role="button" tabindex="0" onclick="abrirCamera(1)"><span class="cam">🏷️</span><span>Opcional</span></div>
+      <div class="foto-rotulo"><b>Placa da construtora</b><span>A placa tem o nome do empreendimento e o nº de unidades.</span></div>
+    </div>
+    <div class="foto-linha">
+      <div class="foto-slot" id="slot2" role="button" tabindex="0" onclick="abrirCamera(2)"><span class="cam">🔢</span><span>Opcional</span></div>
+      <div class="foto-rotulo"><b>Hidrômetro</b><span>Se houver hidrômetro visível, fotografe o número dele.</span></div>
+    </div>
+  </div>
+  <div class="erro-msg" id="erro1">Tire ao menos a foto da frente da obra.</div>
+  <button class="btn" onclick="depoisFotos()">Continuar ›</button>
+  <input type="file" id="cam" accept="image/*" capture="environment" class="oculta">
+</main>
+
+<!-- TELA 2: investigação rápida -->
+<main id="t2" class="oculta">
+  <p class="passo"><span class="rotulo">Passo 2 de 3 · O que você viu</span><span class="trilha"><span class="seg on"></span><span class="seg on"></span><span class="seg"></span></span></p>
+  <h2>Investigação <span class="junto">rápida</span></h2>
+  <p class="ajuda">Tudo em toques, nada de digitar. Na dúvida, escolha o mais parecido.</p>
+
+  <h3 class="secao" id="sTipo">Tipo de obra <span class="feito">✓</span></h3>
+  <div class="cartoes2" id="gTipo">
+    <button class="cartao" data-v="Prédio residencial"><span class="icone"><svg viewBox="0 0 24 24" fill="none"><rect x="6" y="3.5" width="12" height="17" rx="1.2" fill="#0093DD"/><rect x="8.3" y="6" width="2.6" height="2.4" rx=".5" fill="#EAF7FF"/><rect x="13.1" y="6" width="2.6" height="2.4" rx=".5" fill="#EAF7FF"/><rect x="8.3" y="10" width="2.6" height="2.4" rx=".5" fill="#EAF7FF"/><rect x="13.1" y="10" width="2.6" height="2.4" rx=".5" fill="#EAF7FF"/><rect x="8.3" y="14" width="2.6" height="2.4" rx=".5" fill="#EAF7FF"/><rect x="13.1" y="14" width="2.6" height="2.4" rx=".5" fill="#EAF7FF"/><rect x="10.7" y="17.5" width="2.6" height="3" fill="#0B1F33" opacity=".55"/><path d="M4.5 20.9h15" stroke="#0B1F33" stroke-width="1.4" stroke-linecap="round"/></svg></span><b>Prédio residencial</b></button>
+    <button class="cartao" data-v="Casas / condomínio"><span class="icone"><svg viewBox="0 0 24 24" fill="none"><path d="M3 11.2 8 7l5 4.2V19H3v-7.8Z" fill="#0093DD"/><path d="M11.5 10.4 16 6.6l5 4.2V19h-8.5" fill="#66BEEA"/><rect x="5.6" y="13.6" width="2.4" height="2.4" rx=".4" fill="#EAF7FF"/><rect x="16.6" y="13.2" width="2.4" height="2.4" rx=".4" fill="#EAF7FF"/><path d="M2 19.4h20" stroke="#0B1F33" stroke-width="1.4" stroke-linecap="round"/></svg></span><b>Casas / condomínio</b></button>
+    <button class="cartao" data-v="Comercial"><span class="icone"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 9.5h15V19h-15V9.5Z" fill="#66BEEA"/><path d="M4 5h16l1.4 4a2.2 2.2 0 0 1-2.2 1.6c-1.2 0-2-.8-2.2-1.6-.2.8-1 1.6-2.2 1.6s-2-.8-2.2-1.6c-.2.8-1 1.6-2.2 1.6s-2-.8-2.2-1.6c-.2.8-1 1.6-2.2 1.6A2.2 2.2 0 0 1 2.6 9L4 5Z" fill="#0093DD"/><rect x="6.6" y="12" width="4.2" height="7" fill="#0B1F33" opacity=".5"/><rect x="13" y="12" width="4.4" height="4" rx=".5" fill="#EAF7FF"/><path d="M3 19.4h18" stroke="#0B1F33" stroke-width="1.4" stroke-linecap="round"/></svg></span><b>Comercial</b></button>
+    <button class="cartao" data-v="Misto / outro"><span class="icone"><svg viewBox="0 0 24 24" fill="none"><path d="M4 20.5V9l6-2.5V20.5" fill="#0093DD"/><path d="M10 20.5V11h7v9.5" fill="#66BEEA"/><path d="M13 7.5V4.8l7-1.3v4" stroke="#C9720E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M20 7.5v13" stroke="#C9720E" stroke-width="1.6" stroke-linecap="round"/><rect x="12" y="13" width="3" height="2" rx=".4" fill="#EAF7FF"/><path d="M2.6 20.9h18.8" stroke="#0B1F33" stroke-width="1.4" stroke-linecap="round"/></svg></span><b>Misto / outro</b></button>
+  </div>
+
+  <h3 class="secao" id="sEstagio">Estágio da obra <span class="feito">✓</span></h3>
+  <div class="grade2" id="gEstagio">
+    <button class="opcao" data-v="Terreno / fundação">Terreno / fundação</button>
+    <button class="opcao" data-v="Estrutura subindo">Estrutura subindo</button>
+    <button class="opcao" data-v="Acabamento">Acabamento</button>
+    <button class="opcao" data-v="Pronta ou habitada">Pronta ou habitada</button>
+  </div>
+
+  <h3 class="secao" id="sPorte">Tamanho estimado <span class="opc">(nº de unidades)</span> <span class="feito">✓</span></h3>
+  <div class="grade2" id="gPorte">
+    <button class="opcao" data-v="até 10">até 10</button>
+    <button class="opcao" data-v="11 a 50">11 a 50</button>
+    <button class="opcao" data-v="51 a 200">51 a 200</button>
+    <button class="opcao" data-v="mais de 200">mais de 200</button>
+    <button class="opcao larga" data-v="não sei">Não dá para estimar</button>
+  </div>
+
+  <div class="hidro-caixa">
+    <h3 class="secao" id="sHidro" style="margin:0">Hidrômetro visível? <span class="feito">✓</span></h3>
+    <div class="grade2" id="gHidro">
+      <button class="opcao" data-v="sim">Sim</button>
+      <button class="opcao" data-v="não">Não</button>
+    </div>
+    <div id="hidroNumCaixa" class="oculta">
+      <label for="hidroNum" style="font-size:15px">Número do hidrômetro (se deu para ler)</label>
+      <input type="text" id="hidroNum" placeholder="Ex.: A23B456789" autocapitalize="characters" oninput="this.value=this.value.toUpperCase()">
+      <p class="ajuda" style="font-size:13.5px;margin-top:6px">A foto já ajuda; o número torna a busca do PDE imediata.</p>
+    </div>
+  </div>
+
+  <div>
+    <label for="obs">Observação <span style="color:var(--sutil);font-weight:500">(opcional)</span></label>
+    <textarea id="obs" rows="2" maxlength="240" placeholder="Ex.: obra parada, já tem gente morando, nome do empreendimento…"></textarea>
+  </div>
+
+  <div class="erro-msg" id="erro2">Escolha o tipo e o estágio da obra.</div>
+  <button class="btn" onclick="depoisInvestigacao()">Continuar ›</button>
+  <button class="btn fantasma" onclick="irPara(1)">‹ Voltar</button>
+</main>
+
+<!-- TELA 3: local + quem viu -->
+<main id="t3" class="oculta">
+  <p class="passo"><span class="rotulo">Passo 3 de 3 · Onde e quem viu</span><span class="trilha"><span class="seg on"></span><span class="seg on"></span><span class="seg on"></span></span></p>
+  <h2>Confirme o local <span class="junto">da obra</span></h2>
+  <p class="ajuda">Confira se o pino está sobre a obra. Se o GPS errar por alguns metros, arraste o pino.</p>
+  <div id="mapa"></div>
+  <button class="btn-gps" onclick="pedirGps(false)">📍 Usar minha localização</button>
+  <div class="endereco"><span class="pin">📍</span><span id="endTxt">Localizando você no mapa…</span></div>
+  <div style="font-size:12px;color:var(--sutil);margin:-8px 2px 0" id="diag"></div>
+  <div>
+    <label for="nome">Seu nome</label>
+    <input type="text" id="nome" placeholder="Nome e sobrenome" autocomplete="name">
+  </div>
+  <div>
+    <label for="fone">Celular para contato</label>
+    <input type="tel" id="fone" placeholder="(11) 99999-9999" autocomplete="tel" inputmode="tel">
+  </div>
+  <div>
+    <label for="unidade">Sigla da sua unidade</label>
+    <input type="text" id="unidade" placeholder="Ex.: GACE, OLMS" maxlength="7" autocapitalize="characters" oninput="this.value=this.value.toUpperCase()">
+  </div>
+  <div class="destino" id="destinoUN">📬 <span>O aviso vai por e-mail ao gestor <b>Alexandre Marques</b>.</span></div>
+  <div class="nota-lgpd">🔒 <span>Seus dados identificam o registro e são usados somente no tratamento deste apontamento.</span></div>
+  <div class="erro-msg" id="erro3">Preencha nome, telefone e unidade.</div>
+  <div class="erro-msg" id="erro3loc">Marque o local da obra no mapa.</div>
+  <button class="btn" id="btnEnviar" onclick="enviar()">Enviar apontamento</button>
+  <button class="btn fantasma" onclick="irPara(2)">‹ Voltar</button>
+</main>
+
+<!-- TELA 4: recibo -->
+<main id="t4" class="oculta">
+  <div class="recibo">
+    <div class="check">✓</div>
+    <h2>Apontamento <span class="junto">enviado</span></h2>
+    <p class="ajuda" id="reciboMsg" style="margin:0">O gestor Alexandre Marques recebeu o aviso por e-mail. Guarde o número do protocolo:</p>
+    <div class="protocolo" id="protoTxt">EMP-2026-000000</div>
+    <div class="recibo-det" id="reciboDet"></div>
+    <div class="status-ok" id="statusEnvio">📬 E-mail enviado com as fotos</div>
+    <button class="btn" onclick="reiniciar()">Registrar outro empreendimento</button>
+  </div>
+</main>
+<footer>Eu Vi um Empreendimento · uso interno Sabesp<br>rascunho 0.2 · 12/12/2026</footer>
+</div>
+
+<div id="visor" class="oculta" onclick="this.classList.add('oculta')">
+  <img alt="foto ampliada"><div class="dica"></div><button class="fechar">Fechar</button>
+</div>
+
+<script>
+/* ========== CONFIGURAÇÃO ==========
+   FLUXO_URL: endereço do fluxo Power Automate (trigger HTTP). Vazio = modo rascunho (não envia).
+   Os destinatários do e-mail são definidos DENTRO do fluxo, nunca pelo app.
+   GESTOR: nome exibido no app, apenas informativo. */
+const FLUXO_URL='';
+const GESTOR='Alexandre Marques';
+
+/* Base de Unidades de Negócio.
+   1) UN_POLY: polígonos para onde a UN corta municípios (RMSP). A carregar da base oficial.
+   2) MUN_UN: município → UN para o restante do estado. A carregar da base oficial.
+   Município fora da base → "UN a confirmar" e o fluxo roteia para a caixa central. */
+const UN_POLY=[{"s":"OL","n":"Leste","g":[[[-46.2758,-23.1849],[-46.2731,-23.1873],[-46.2709,-23.1877],[-46.2697,-23.19],[-46.2681,-23.1906],[-46.2657,-23.1896],[-46.2647,-23.1884],[-46.2633,-23.1881],[-46.2622,-23.1864],[-46.2541,-23.1875],[-46.2529,-23.1892],[-46.2507,-23.1901],[-46.2452,-23.1861],[-46.2405,-23.1874],[-46.2362,-23.1866],[-46.2329,-23.1904],[-46.2289,-23.1896],[-46.2252,-23.1968],[-46.2185,-23.1981],[-46.2183,-23.1995],[-46.2151,-23.2008],[-46.2085,-23.2062],[-46.2077,-23.208],[-46.2062,-23.2089],[-46.2032,-23.2072],[-46.2008,-23.209],[-46.1971,-23.2095],[-46.1963,-23.2113],[-46.1974,-23.2182],[-46.1961,-23.2199],[-46.191,-23.2222],[-46.1898,-23.2242],[-46.188,-23.2252],[-46.1846,-23.2252],[-46.183,-23.2271],[-46.1793,-23.2286],[-46.1764,-23.2311],[-46.1747,-23.2316],[-46.1714,-23.2306],[-46.1655,-23.2356],[-46.1538,-23.2364],[-46.1543,-23.2402],[-46.1581,-23.2438],[-46.1587,-23.2473],[-46.1565,-23.251],[-46.1575,-23.2561],[-46.1511,-23.2577],[-46.1468,-23.2575],[-46.1532,-23.2658],[-46.1525,-23.2725],[-46.1507,-23.2751],[-46.1465,-23.2735],[-46.1452,-23.2741],[-46.1449,-23.2759],[-46.14,-23.28],[-46.1402,-23.2838],[-46.1394,-23.2858],[-46.1376,-23.2872],[-46.1339,-23.2882],[-46.1265,-23.2882],[-46.1238,-23.2899],[-46.1192,-23.2857],[-46.1129,-23.2866],[-46.1124,-23.2878],[-46.1153,-23.295],[-46.1147,-23.2986],[-46.1103,-23.3023],[-46.1038,-23.3035],[-46.1012,-23.3058],[-46.1019,-23.3086],[-46.0991,-23.3107],[-46.0981,-23.3191],[-46.0996,-23.3262],[-46.0924,-23.3313],[-46.0889,-23.3357],[-46.0795,-23.342],[-46.0754,-23.342],[-46.0728,-23.3435],[-46.0712,-23.3465],[-46.0677,-23.35],[-46.067,-23.3538],[-46.0678,-23.3553],[-46.0646,-23.3582],[-46.0627,-23.359],[-46.0611,-23.3582],[-46.0577,-23.362],[-46.0563,-23.3662],[-46.0543,-23.3686],[-46.0512,-23.3695],[-46.0514,-23.371],[-46.0485,-23.376],[-46.0372,-23.3885],[-46.034,-23.3884],[-46.0295,-23.3924],[-46.0256,-23.3919],[-46.023,-23.3889],[-46.0182,-23.3894],[-46.0165,-23.3914],[-46.0112,-23.3861],[-46.0069,-23.3844],[-45.9991,-23.3885],[-45.9992,-23.3942],[-45.998,-23.3968],[-45.9975,-23.4018],[-45.9955,-23.4048],[-45.9933,-23.4136],[-45.9911,-23.4181],[-45.988,-23.42],[-45.9849,-23.4208],[-45.981,-23.4189],[-45.9798,-23.4199],[-45.9799,-23.4221],[-45.979,-23.423],[-45.9796,-23.4243],[-45.9766,-23.4287],[-45.9707,-23.4268],[-45.9674,-23.4283],[-45.9657,-23.4306],[-45.9656,-23.4342],[-45.9625,-23.4374],[-45.96,-23.443],[-45.9552,-23.4469],[-45.9525,-23.451],[-45.9533,-23.4569],[-45.9573,-23.4643],[-45.9577,-23.4688],[-45.9614,-23.4695],[-45.9622,-23.472],[-45.9677,-23.475],[-45.9689,-23.4765],[-45.9628,-23.4807],[-45.9584,-23.4875],[-45.9564,-23.4933],[-45.9565,-23.4946],[-45.9614,-23.4972],[-45.961,-23.4981],[-45.9582,-23.4984],[-45.9543,-23.5001],[-45.9531,-23.5],[-45.9513,-23.499],[-45.9491,-23.4996],[-45.9479,-23.4986],[-45.9468,-23.4964],[-45.9456,-23.4956],[-45.9442,-23.4958],[-45.9429,-23.4949],[-45.9398,-23.4946],[-45.9387,-23.4941],[-45.9373,-23.4955],[-45.9345,-23.4958],[-45.9327,-23.4968],[-45.9304,-23.4968],[-45.9283,-23.4986],[-45.9254,-23.4986],[-45.9218,-23.5],[-45.9179,-23.5026],[-45.9174,-23.5044],[-45.9168,-23.5049],[-45.9148,-23.505],[-45.9128,-23.5042],[-45.911,-23.5057],[-45.9021,-23.5037],[-45.9006,-23.5],[-45.8991,-23.4984],[-45.8953,-23.4966],[-45.8904,-23.4962],[-45.8887,-23.4947],[-45.8873,-23.4921],[-45.8859,-23.4925],[-45.8838,-23.4946],[-45.8826,-23.495],[-45.8816,-23.4931],[-45.8764,-23.4894],[-45.8733,-23.4903],[-45.8717,-23.4897],[-45.8677,-23.4841],[-45.8651,-23.4827],[-45.8636,-23.4824],[-45.8621,-23.4829],[-45.8598,-23.4827],[-45.8496,-23.4793],[-45.8488,-23.4786],[-45.8482,-23.4763],[-45.8461,-23.4733],[-45.843,-23.4738],[-45.8399,-23.4717],[-45.8381,-23.4724],[-45.8361,-23.4749],[-45.8359,-23.4762],[-45.8374,-23.4785],[-45.836,-23.4811],[-45.8335,-23.4839],[-45.8328,-23.4843],[-45.8307,-23.4843],[-45.8299,-23.4848],[-45.8286,-23.4866],[-45.8267,-23.4865],[-45.8242,-23.4884],[-45.8184,-23.4891],[-45.8169,-23.4909],[-45.8155,-23.4935],[-45.8151,-23.496],[-45.8128,-23.4985],[-45.811,-23.4965],[-45.8093,-23.4962],[-45.808,-23.4954],[-45.8059,-23.4954],[-45.8044,-23.494],[-45.8035,-23.4937],[-45.7998,-23.4943],[-45.7993,-23.4925],[-45.7969,-23.4908],[-45.7908,-23.493],[-45.7886,-23.4925],[-45.7878,-23.4932],[-45.7874,-23.4954],[-45.7896,-23.4965],[-45.7886,-23.5018],[-45.7901,-23.5028],[-45.7911,-23.5062],[-45.7891,-23.5075],[-45.7884,-23.509],[-45.7876,-23.5087],[-45.7832,-23.5099],[-45.7783,-23.5092],[-45.7739,-23.5083],[-45.7724,-23.5071],[-45.7703,-23.5063],[-45.7676,-23.507],[-45.7666,-23.5094],[-45.7658,-23.5099],[-45.7593,-23.5118],[-45.7595,-23.514],[-45.7607,-23.515],[-45.762,-23.5182],[-45.7597,-23.5206],[-45.7594,-23.5226],[-45.7606,-23.5239],[-45.7593,-23.5239],[-45.7585,-23.5246],[-45.7543,-23.5259],[-45.7539,-23.5278],[-45.7544,-23.5285],[-45.754,-23.5319],[-45.7524,-23.5341],[-45.748,-23.5369],[-45.7463,-23.5386],[-45.7456,-23.5415],[-45.7465,-23.5449],[-45.746,-23.5477],[-45.7468,-23.5498],[-45.7465,-23.5522],[-45.7469,-23.5544],[-45.7462,-23.5557],[-45.7448,-23.5561],[-45.743,-23.5576],[-45.7421,-23.5597],[-45.7403,-23.5608],[-45.7413,-23.5625],[-45.7456,-23.5644],[-45.746,-23.5654],[-45.7444,-23.5674],[-45.7436,-23.5696],[-45.7404,-23.5722],[-45.739,-23.5723],[-45.7354,-23.5711],[-45.7335,-23.5714],[-45.7315,-23.5726],[-45.7317,-23.5772],[-45.7328,-23.5779],[-45.734,-23.5775],[-45.7364,-23.5779],[-45.7368,-23.5784],[-45.7365,-23.5803],[-45.7391,-23.5822],[-45.7403,-23.5849],[-45.7401,-23.5858],[-45.7391,-23.5866],[-45.734,-23.5861],[-45.7336,-23.5908],[-45.7338,-23.5928],[-45.7373,-23.5944],[-45.7374,-23.5955],[-45.7393,-23.5959],[-45.7399,-23.5986],[-45.7433,-23.6013],[-45.743,-23.6026],[-45.739,-23.6037],[-45.7327,-23.6026],[-45.7265,-23.5994],[-45.7253,-23.5975],[-45.7244,-23.5973],[-45.7209,-23.5994],[-45.7213,-23.6018],[-45.7225,-23.6035],[-45.7222,-23.6054],[-45.7213,-23.6063],[-45.7157,-23.6083],[-45.7127,-23.6069],[-45.7122,-23.6056],[-45.7106,-23.6042],[-45.7082,-23.6032],[-45.7063,-23.6016],[-45.7053,-23.6016],[-45.7029,-23.6032],[-45.7021,-23.6053],[-45.7023,-23.607],[-45.7016,-23.6084],[-45.7031,-23.6105],[-45.702,-23.6124],[-45.7016,-23.6146],[-45.7005,-23.6152],[-45.6997,-23.6175],[-45.6987,-23.6182],[-45.6986,-23.6203],[-45.696,-23.6213],[-45.6977,-23.6244],[-45.6948,-23.6299],[-45.695,-23.6308],[-45.6965,-23.6321],[-45.6986,-23.6324],[-45.7013,-23.6344],[-45.7026,-23.6372],[-45.7052,-23.6403],[-45.7067,-23.6411],[-45.7069,-23.6426],[-45.7081,-23.645],[-45.7096,-23.6456],[-45.7105,-23.645],[-45.7111,-23.6441],[-45.7108,-23.643],[-45.7117,-23.6419],[-45.7141,-23.6428],[-45.7193,-23.6476],[-45.721,-23.6501],[-45.7239,-23.6511],[-45.7262,-23.6525],[-45.7286,-23.656],[-45.731,-23.6557],[-45.7324,-23.6568],[-45.7336,-23.6561],[-45.7349,-23.6591],[-45.737,-23.6618],[-45.7387,-23.663],[-45.7384,-23.6647],[-45.7402,-23.6659],[-45.7416,-23.6683],[-45.7448,-23.6679],[-45.747,-23.6694],[-45.7532,-23.6713],[-45.7635,-23.6707],[-45.7641,-23.6711],[-45.7648,-23.6742],[-45.7677,-23.6753],[-45.7693,-23.6785],[-45.7716,-23.6789],[-45.7739,-23.6807],[-45.7754,-23.6809],[-45.7777,-23.683],[-45.7845,-23.6816],[-45.7851,-23.6811],[-45.7852,-23.6797],[-45.7864,-23.6784],[-45.7889,-23.6803],[-45.7914,-23.6831],[-45.7961,-23.6829],[-45.7943,-23.681],[-45.7941,-23.6802],[-45.7982,-23.6754],[-45.8003,-23.6761],[-45.8054,-23.6767],[-45.8089,-23.6755],[-45.8108,-23.6766],[-45.8141,-23.6769],[-45.817,-23.6766],[-45.8182,-23.6755],[-45.8206,-23.6749],[-45.8218,-23.675],[-45.8233,-23.6762],[-45.8257,-23.6744],[-45.8303,-23.6747],[-45.8305,-23.6742],[-45.8294,-23.6724],[-45.8314,-23.6718],[-45.8326,-23.6699],[-45.8374,-23.6699],[-45.838,-23.6691],[-45.8353,-23.6648],[-45.8339,-23.6643],[-45.8328,-23.6645],[-45.8311,-23.6631],[-45.8318,-23.6611],[-45.8318,-23.6572],[-45.8332,-23.6563],[-45.8312,-23.6525],[-45.8312,-23.6515],[-45.8329,-23.6511],[-45.8332,-23.6489],[-45.8337,-23.6485],[-45.835,-23.6483],[-45.8364,-23.649],[-45.8379,-23.648],[-45.8418,-23.6485],[-45.8431,-23.6471],[-45.845,-23.6437],[-45.846,-23.6437],[-45.8463,-23.6449],[-45.8473,-23.6456],[-45.848,-23.6452],[-45.8485,-23.644],[-45.8492,-23.6438],[-45.8504,-23.6442],[-45.8507,-23.6477],[-45.8539,-23.6463],[-45.8547,-23.6466],[-45.8547,-23.6493],[-45.8565,-23.6506],[-45.8555,-23.6533],[-45.8577,-23.6552],[-45.8595,-23.655],[-45.862,-23.6523],[-45.8628,-23.652],[-45.8646,-23.6526],[-45.8664,-23.6543],[-45.8701,-23.6551],[-45.8721,-23.6547],[-45.8726,-23.653],[-45.8732,-23.6526],[-45.8756,-23.6542],[-45.8775,-23.6535],[-45.8831,-23.6533],[-45.8841,-23.6539],[-45.8871,-23.6572],[-45.8908,-23.657],[-45.893,-23.6555],[-45.8946,-23.6553],[-45.8976,-23.6563],[-45.8996,-23.6558],[-45.9007,-23.6589],[-45.9056,-23.6608],[-45.9049,-23.6631],[-45.9057,-23.6643],[-45.9088,-23.6647],[-45.9119,-23.6644],[-45.9131,-23.6652],[-45.9151,-23.6655],[-45.9162,-23.6669],[-45.9161,-23.668],[-45.9175,-23.6691],[-45.9169,-23.6722],[-45.918,-23.6744],[-45.9182,-23.6775],[-45.9244,-23.6813],[-45.9228,-23.6853],[-45.9198,-23.6871],[-45.9198,-23.6884],[-45.9214,-23.6893],[-45.9228,-23.6891],[-45.924,-23.6896],[-45.926,-23.6937],[-45.9275,-23.695],[-45.9293,-23.6955],[-45.9313,-23.6981],[-45.9361,-23.7012],[-45.9374,-23.7005],[-45.9384,-23.7013],[-45.9401,-23.7014],[-45.9418,-23.6999],[-45.9439,-23.701],[-45.9459,-23.7009],[-45.9505,-23.7023],[-45.9514,-23.7017],[-45.951,-23.7001],[-45.9519,-23.6996],[-45.9548,-23.7006],[-45.9567,-23.7005],[-45.9569,-23.6998],[-45.9563,-23.6972],[-45.9541,-23.6955],[-45.9551,-23.6941],[-45.9576,-23.6949],[-45.9601,-23.6949],[-45.9659,-23.6969],[-45.9695,-23.6969],[-45.9705,-23.6965],[-45.9713,-23.6947],[-45.9765,-23.694],[-45.9786,-23.6958],[-45.985,-23.6979],[-45.9871,-23.6994],[-45.9892,-23.7016],[-45.9906,-23.7025],[-45.9923,-23.7055],[-45.9932,-23.7057],[-45.995,-23.7045],[-45.9969,-23.7045],[-46.0043,-23.7081],[-46.0085,-23.7086],[-46.0105,-23.7104],[-46.0139,-23.7123],[-46.0167,-23.7148],[-46.0201,-23.7157],[-46.0225,-23.7153],[-46.0259,-23.7156],[-46.0269,-23.718],[-46.0317,-23.7203],[-46.0373,-23.7209],[-46.0411,-23.7201],[-46.0438,-23.72],[-46.0541,-23.7163],[-46.057,-23.716],[-46.0577,-23.7164],[-46.0593,-23.7187],[-46.0622,-23.7201],[-46.0652,-23.7223],[-46.0661,-23.7236],[-46.0654,-23.7246],[-46.0655,-23.7259],[-46.0674,-23.7287],[-46.0732,-23.7311],[-46.075,-23.7311],[-46.0775,-23.7326],[-46.0846,-23.7338],[-46.0898,-23.7331],[-46.0956,-23.7338],[-46.0978,-23.7355],[-46.1028,-23.7362],[-46.1035,-23.7356],[-46.1037,-23.7339],[-46.1071,-23.732],[-46.1072,-23.731],[-46.1036,-23.7291],[-46.1006,-23.7294],[-46.0998,-23.729],[-46.0982,-23.7278],[-46.097,-23.7258],[-46.0978,-23.7252],[-46.0995,-23.725],[-46.1016,-23.7227],[-46.1002,-23.7198],[-46.1013,-23.7178],[-46.104,-23.7153],[-46.1032,-23.7131],[-46.1036,-23.7119],[-46.1048,-23.7112],[-46.1062,-23.7113],[-46.1076,-23.713],[-46.1086,-23.7151],[-46.1094,-23.7154],[-46.1115,-23.7149],[-46.1125,-23.7166],[-46.1139,-23.7178],[-46.1159,-23.7176],[-46.117,-23.716],[-46.1182,-23.7157],[-46.1194,-23.7161],[-46.1227,-23.7187],[-46.1233,-23.7183],[-46.1236,-23.7171],[-46.1224,-23.7148],[-46.1244,-23.715],[-46.1255,-23.7131],[-46.1261,-23.7129],[-46.1273,-23.7165],[-46.1287,-23.7184],[-46.1294,-23.7205],[-46.1312,-23.7217],[-46.1312,-23.7237],[-46.1318,-23.7248],[-46.1363,-23.7247],[-46.1378,-23.7264],[-46.1399,-23.7258],[-46.1452,-23.7271],[-46.1478,-23.7282],[-46.1503,-23.7325],[-46.1559,-23.7362],[-46.1574,-23.7348],[-46.1575,-23.7328],[-46.1586,-23.7322],[-46.1606,-23.7318],[-46.164,-23.7327],[-46.1659,-23.7343],[-46.1693,-23.7322],[-46.1705,-23.7324],[-46.1742,-23.7358],[-46.1761,-23.7354],[-46.1769,-23.7359],[-46.1764,-23.7379],[-46.1779,-23.7393],[-46.1785,-23.7456],[-46.1799,-23.7458],[-46.1836,-23.7443],[-46.1864,-23.7447],[-46.1899,-23.7476],[-46.1903,-23.7506],[-46.1928,-23.7536],[-46.1941,-23.7542],[-46.1953,-23.754],[-46.1966,-23.7528],[-46.1992,-23.753],[-46.2011,-23.7513],[-46.2037,-23.7509],[-46.2066,-23.7516],[-46.2081,-23.7513],[-46.2086,-23.7506],[-46.208,-23.7455],[-46.2087,-23.7434],[-46.2103,-23.7417],[-46.2119,-23.7415],[-46.2164,-23.7439],[-46.2178,-23.7441],[-46.2215,-23.742],[-46.2227,-23.7404],[-46.2252,-23.7404],[-46.2259,-23.7378],[-46.227,-23.7369],[-46.2287,-23.7368],[-46.2317,-23.7374],[-46.2349,-23.7372],[-46.2373,-23.7355],[-46.2388,-23.7353],[-46.2398,-23.736],[-46.2416,-23.739],[-46.242,-23.7411],[-46.2438,-23.7416],[-46.2453,-23.7429],[-46.2459,-23.7456],[-46.2479,-23.7463],[-46.2477,-23.7498],[-46.2467,-23.7523],[-46.2489,-23.7569],[-46.2509,-23.7583],[-46.2557,-23.7599],[-46.2554,-23.763],[-46.258,-23.7662],[-46.2603,-23.7679],[-46.2623,-23.7672],[-46.2646,-23.7677],[-46.2656,-23.7671],[-46.2701,-23.7658],[-46.2718,-23.7662],[-46.2735,-23.766],[-46.2745,-23.7678],[-46.2784,-23.7703],[-46.2835,-23.7669],[-46.2838,-23.7661],[-46.2835,-23.7645],[-46.2855,-23.7629],[-46.2853,-23.7606],[-46.286,-23.7577],[-46.288,-23.7548],[-46.2896,-23.7541],[-46.2912,-23.752],[-46.293,-23.751],[-46.2945,-23.7488],[-46.2967,-23.7487],[-46.2985,-23.751],[-46.3003,-23.7508],[-46.3024,-23.7512],[-46.3042,-23.7491],[-46.3062,-23.748],[-46.3087,-23.7483],[-46.3105,-23.7474],[-46.3122,-23.7473],[-46.3134,-23.7455],[-46.3153,-23.7445],[-46.32,-23.7453],[-46.3217,-23.7447],[-46.3217,-23.7437],[-46.3194,-23.7425],[-46.317,-23.7396],[-46.3169,-23.7381],[-46.3181,-23.7363],[-46.3203,-23.7362],[-46.3223,-23.7354],[-46.3244,-23.7332],[-46.3249,-23.731],[-46.3281,-23.7284],[-46.3267,-23.7276],[-46.3273,-23.7254],[-46.326,-23.7239],[-46.3266,-23.7218],[-46.3261,-23.7178],[-46.3273,-23.7142],[-46.3261,-23.7129],[-46.3265,-23.7109],[-46.3246,-23.7097],[-46.3248,-23.7064],[-46.324,-23.7049],[-46.3243,-23.7033],[-46.3259,-23.7026],[-46.3282,-23.7025],[-46.329,-23.7029],[-46.3283,-23.7065],[-46.3293,-23.7082],[-46.3308,-23.7095],[-46.331,-23.7059],[-46.3323,-23.7036],[-46.3316,-23.6984],[-46.3318,-23.6965],[-46.3332,-23.6938],[-46.3357,-23.6918],[-46.3367,-23.6897],[-46.3374,-23.6876],[-46.3369,-23.6863],[-46.3375,-23.6829],[-46.3367,-23.6817],[-46.3387,-23.6778],[-46.3432,-23.6742],[-46.3445,-23.6738],[-46.3467,-23.6712],[-46.3477,-23.6707],[-46.3486,-23.6693],[-46.3498,-23.6689],[-46.3538,-23.6691],[-46.3558,-23.6681],[-46.3565,-23.6672],[-46.3569,-23.663],[-46.3583,-23.6605],[-46.3582,-23.6599],[-46.3571,-23.6586],[-46.3569,-23.655],[-46.3549,-23.6514],[-46.3553,-23.6496],[-46.3532,-23.6483],[-46.3545,-23.6455],[-46.3545,-23.6447],[-46.3536,-23.6436],[-46.3536,-23.6424],[-46.3557,-23.6393],[-46.3571,-23.6385],[-46.3587,-23.6397],[-46.3609,-23.6401],[-46.3622,-23.6416],[-46.3656,-23.6423],[-46.3684,-23.6439],[-46.3718,-23.6442],[-46.3731,-23.6437],[-46.3754,-23.6412],[-46.376,-23.6393],[-46.3783,-23.6361],[-46.3788,-23.6314],[-46.38,-23.6279],[-46.3829,-23.6223],[-46.3834,-23.6176],[-46.385,-23.6148],[-46.3907,-23.6123],[-46.3925,-23.6126],[-46.3938,-23.612],[-46.3952,-23.6124],[-46.3955,-23.612],[-46.3972,-23.6126],[-46.4045,-23.6069],[-46.4049,-23.6056],[-46.4058,-23.6048],[-46.4107,-23.6026],[-46.4125,-23.6024],[-46.4149,-23.5986],[-46.4164,-23.5949],[-46.4187,-23.5924],[-46.4203,-23.592],[-46.4242,-23.5935],[-46.4249,-23.5933],[-46.4256,-23.5936],[-46.4264,-23.5931],[-46.4268,-23.5937],[-46.4272,-23.5932],[-46.4313,-23.5931],[-46.4351,-23.594],[-46.4364,-23.593],[-46.4371,-23.5936],[-46.4382,-23.5934],[-46.4397,-23.5917],[-46.4404,-23.5919],[-46.4409,-23.5913],[-46.4428,-23.5919],[-46.443,-23.5931],[-46.4449,-23.5927],[-46.4465,-23.5932],[-46.4513,-23.5932],[-46.4568,-23.5947],[-46.4583,-23.5939],[-46.4597,-23.594],[-46.4598,-23.5945],[-46.4615,-23.5951],[-46.4612,-23.5975],[-46.4616,-23.5975],[-46.4616,-23.5969],[-46.4655,-23.5956],[-46.4654,-23.5945],[-46.4663,-23.5931],[-46.4739,-23.5923],[-46.4776,-23.5901],[-46.4797,-23.5897],[-46.4829,-23.587],[-46.4872,-23.5866],[-46.4884,-23.5856],[-46.491,-23.5823],[-46.4907,-23.582],[-46.4933,-23.5793],[-46.4947,-23.5787],[-46.4992,-23.5781],[-46.5018,-23.5762],[-46.5043,-23.5721],[-46.5046,-23.569],[-46.5072,-23.5662],[-46.5091,-23.563],[-46.5154,-23.5575],[-46.5187,-23.553],[-46.524,-23.5499],[-46.5295,-23.5446],[-46.5355,-23.5412],[-46.5394,-23.5409],[-46.5468,-23.538],[-46.5476,-23.537],[-46.5484,-23.5345],[-46.5545,-23.5358],[-46.5549,-23.5355],[-46.5535,-23.533],[-46.5532,-23.5316],[-46.5572,-23.5286],[-46.5589,-23.5248],[-46.5602,-23.5235],[-46.5571,-23.5223],[-46.5558,-23.5205],[-46.5556,-23.5189],[-46.5565,-23.5152],[-46.5562,-23.5118],[-46.5543,-23.5078],[-46.5529,-23.5067],[-46.5522,-23.5052],[-46.5506,-23.5051],[-46.5489,-23.5067],[-46.5461,-23.5061],[-46.5231,-23.4846],[-46.5118,-23.4793],[-46.5061,-23.4789],[-46.5046,-23.4774],[-46.5015,-23.476],[-46.4996,-23.4773],[-46.4893,-23.4769],[-46.4767,-23.4778],[-46.4656,-23.4827],[-46.4607,-23.4828],[-46.4521,-23.4817],[-46.4358,-23.4785],[-46.4351,-23.4776],[-46.4364,-23.4766],[-46.4361,-23.4757],[-46.4342,-23.4759],[-46.4332,-23.4772],[-46.4312,-23.4778],[-46.4308,-23.4774],[-46.4316,-23.4763],[-46.43,-23.4758],[-46.4301,-23.4736],[-46.4272,-23.472],[-46.4214,-23.4731],[-46.4188,-23.4743],[-46.4184,-23.4729],[-46.4171,-23.4724],[-46.4158,-23.474],[-46.4147,-23.474],[-46.4143,-23.4734],[-46.4151,-23.4723],[-46.4128,-23.4706],[-46.4107,-23.4703],[-46.4103,-23.4715],[-46.408,-23.4725],[-46.4102,-23.474],[-46.4103,-23.4749],[-46.408,-23.4751],[-46.4085,-23.4762],[-46.4075,-23.4775],[-46.4068,-23.4774],[-46.4057,-23.4761],[-46.4055,-23.4774],[-46.4047,-23.4782],[-46.4059,-23.4791],[-46.4043,-23.481],[-46.4061,-23.4814],[-46.4068,-23.484],[-46.4066,-23.4852],[-46.4058,-23.4859],[-46.4049,-23.4859],[-46.4036,-23.485],[-46.4013,-23.4868],[-46.3999,-23.4829],[-46.3973,-23.4841],[-46.3924,-23.4805],[-46.3894,-23.4821],[-46.3878,-23.4816],[-46.3865,-23.4795],[-46.3873,-23.4771],[-46.3867,-23.4761],[-46.3866,-23.4746],[-46.3878,-23.4728],[-46.3901,-23.4651],[-46.3929,-23.4608],[-46.3925,-23.4594],[-46.3937,-23.4565],[-46.3927,-23.4545],[-46.3953,-23.4522],[-46.3965,-23.4488],[-46.3989,-23.4467],[-46.3967,-23.4452],[-46.3943,-23.447],[-46.3937,-23.4487],[-46.3909,-23.4488],[-46.3892,-23.4481],[-46.3888,-23.4451],[-46.3858,-23.4456],[-46.3844,-23.4451],[-46.384,-23.4445],[-46.3852,-23.4441],[-46.3857,-23.4417],[-46.3847,-23.4379],[-46.3864,-23.4376],[-46.3866,-23.4368],[-46.3827,-23.4341],[-46.3829,-23.4331],[-46.3795,-23.4342],[-46.3758,-23.432],[-46.3734,-23.4331],[-46.3721,-23.4327],[-46.3716,-23.4337],[-46.3699,-23.434],[-46.3699,-23.4346],[-46.3691,-23.4351],[-46.3695,-23.4358],[-46.3676,-23.4374],[-46.3663,-23.4375],[-46.3654,-23.4359],[-46.3638,-23.4351],[-46.3622,-23.4356],[-46.3599,-23.4385],[-46.359,-23.4383],[-46.3585,-23.4372],[-46.3599,-23.4367],[-46.3648,-23.4314],[-46.3668,-23.4301],[-46.3677,-23.4284],[-46.3673,-23.4261],[-46.3678,-23.4223],[-46.3693,-23.4204],[-46.3701,-23.4182],[-46.3712,-23.4176],[-46.3724,-23.4141],[-46.3717,-23.4141],[-46.371,-23.4124],[-46.3737,-23.4095],[-46.3747,-23.4057],[-46.3771,-23.4032],[-46.3776,-23.4017],[-46.3768,-23.3971],[-46.3718,-23.395],[-46.3686,-23.3942],[-46.3694,-23.3906],[-46.3706,-23.3892],[-46.3706,-23.3874],[-46.3729,-23.386],[-46.3704,-23.3832],[-46.3704,-23.3821],[-46.3713,-23.3813],[-46.37,-23.3784],[-46.3703,-23.377],[-46.37,-23.3748],[-46.3723,-23.37],[-46.3722,-23.3676],[-46.3705,-23.3665],[-46.37,-23.3651],[-46.3662,-23.3637],[-46.3641,-23.3622],[-46.363,-23.3608],[-46.3633,-23.3601],[-46.3629,-23.3594],[-46.3615,-23.3599],[-46.3597,-23.3592],[-46.3589,-23.3584],[-46.3583,-23.3585],[-46.3584,-23.3578],[-46.3575,-23.3569],[-46.3579,-23.3554],[-46.3558,-23.3531],[-46.3539,-23.3521],[-46.3521,-23.3524],[-46.3521,-23.3518],[-46.3514,-23.3516],[-46.3517,-23.351],[-46.3515,-23.3499],[-46.3503,-23.3492],[-46.3499,-23.3498],[-46.3485,-23.3484],[-46.347,-23.3478],[-46.3461,-23.346],[-46.3445,-23.345],[-46.3451,-23.3441],[-46.3434,-23.3432],[-46.3443,-23.3422],[-46.344,-23.3418],[-46.3418,-23.3412],[-46.342,-23.3401],[-46.3412,-23.3392],[-46.3414,-23.3381],[-46.3403,-23.3367],[-46.3403,-23.3356],[-46.3383,-23.3346],[-46.3366,-23.3347],[-46.336,-23.333],[-46.3359,-23.3302],[-46.3368,-23.3291],[-46.3402,-23.3286],[-46.3454,-23.3293],[-46.3505,-23.329],[-46.3538,-23.3267],[-46.3542,-23.3247],[-46.3569,-23.3215],[-46.3582,-23.3172],[-46.3575,-23.3159],[-46.3559,-23.3144],[-46.3554,-23.3101],[-46.3566,-23.3086],[-46.3581,-23.3078],[-46.3588,-23.3052],[-46.3564,-23.3028],[-46.3561,-23.2997],[-46.3555,-23.2983],[-46.3559,-23.2968],[-46.3572,-23.2956],[-46.3582,-23.2921],[-46.3579,-23.2909],[-46.3563,-23.2897],[-46.3563,-23.289],[-46.3566,-23.288],[-46.3593,-23.285],[-46.3617,-23.2831],[-46.3627,-23.2787],[-46.362,-23.2767],[-46.3642,-23.2741],[-46.3629,-23.2735],[-46.358,-23.273],[-46.3569,-23.2725],[-46.3571,-23.272],[-46.3593,-23.2711],[-46.3598,-23.2678],[-46.3579,-23.2656],[-46.3559,-23.2649],[-46.3538,-23.2649],[-46.354,-23.2627],[-46.3502,-23.2584],[-46.3492,-23.2558],[-46.348,-23.2544],[-46.3481,-23.2526],[-46.3474,-23.2522],[-46.345,-23.2521],[-46.3437,-23.2514],[-46.34,-23.2514],[-46.3372,-23.2506],[-46.333,-23.2468],[-46.3297,-23.2463],[-46.3293,-23.2444],[-46.3267,-23.2408],[-46.3237,-23.2391],[-46.3218,-23.2368],[-46.3176,-23.2337],[-46.3144,-23.2288],[-46.3115,-23.2274],[-46.3108,-23.2244],[-46.309,-23.2229],[-46.3092,-23.22],[-46.3072,-23.2176],[-46.3056,-23.213],[-46.3058,-23.2111],[-46.3074,-23.2103],[-46.3087,-23.2088],[-46.309,-23.207],[-46.31,-23.2047],[-46.3077,-23.2031],[-46.3077,-23.2021],[-46.309,-23.1999],[-46.3079,-23.1982],[-46.3067,-23.1975],[-46.3047,-23.1973],[-46.3032,-23.1974],[-46.3017,-23.1982],[-46.2984,-23.1963],[-46.297,-23.197],[-46.2944,-23.1948],[-46.2896,-23.1929],[-46.2857,-23.1907],[-46.2838,-23.1847],[-46.2831,-23.1837],[-46.2804,-23.1836],[-46.2781,-23.1847],[-46.2758,-23.1849]]]}];
+const MUN_UN={ // SEMENTE (validar com a base oficial antes de publicar)
+  'Arujá':'Leste','Biritiba Mirim':'Leste','Ferraz de Vasconcelos':'Leste','Guararema':'Leste',
+  'Itaquaquecetuba':'Leste','Mogi das Cruzes':'Leste','Poá':'Leste','Salesópolis':'Leste',
+  'Santa Isabel':'Leste','Suzano':'Leste'
+};
+
+const est={fotos:[null,null,null],slot:0,lat:-23.55,lon:-46.63,gpsOk:false,gpsPedido:false,gpsLat:null,gpsLon:null,
+  fixManual:false,endereco:'',municipio:'',un:null,geoSeq:0,refinando:false,ocupadoAte:0,protoAtual:null,
+  tipo:null,estagio:null,porte:null,hidro:null};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esperaMs=ms=>new Promise(r=>setTimeout(r,ms));
+
+function irPara(n){
+  for(let i=1;i<=4;i++)document.getElementById('t'+i).classList.toggle('oculta',i!==n);
+  ['erro1','erro2','erro3','erro3loc'].forEach(id=>document.getElementById(id).style.display='none');
+  window.scrollTo(0,0);
+  if(n===3){
+    if(mapa)setTimeout(()=>{mapa.invalidateSize();},60);
+    if(!est.gpsPedido){est.gpsPedido=true;setTimeout(()=>pedirGps(true),250);}
+  }
+}
+
+/* ========== grupos de escolha (investigação) ========== */
+function ligaGrupo(id,idSecao,aoEscolher){
+  const g=document.getElementById(id);
+  g.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    g.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));
+    document.getElementById(idSecao).classList.add('ok');
+    aoEscolher(b.dataset.v);
+  }));
+}
+ligaGrupo('gTipo','sTipo',v=>{est.tipo=v;});
+ligaGrupo('gEstagio','sEstagio',v=>{est.estagio=v;});
+ligaGrupo('gPorte','sPorte',v=>{est.porte=v;});
+ligaGrupo('gHidro','sHidro',v=>{
+  est.hidro=v;
+  document.getElementById('hidroNumCaixa').classList.toggle('oculta',v!=='sim');
+});
+
+function depoisFotos(){
+  if(!est.fotos[0]){document.getElementById('erro1').style.display='block';return;}
+  irPara(2);
+}
+function depoisInvestigacao(){
+  if(!est.tipo||!est.estagio){document.getElementById('erro2').style.display='block';return;}
+  irPara(3);
+}
+
+/* ========== mapa e localização (base comprovada do Eu vi um Vazamento) ========== */
+function dentroAnel(lon,lat,anel){
+  let d=false;
+  for(let i=0;i<anel.length-1;i++){
+    const x1=anel[i][0],y1=anel[i][1],x2=anel[i+1][0],y2=anel[i+1][1];
+    if((y1>lat)!==(y2>lat)&&lon<(x2-x1)*(lat-y1)/(y2-y1)+x1)d=!d;
+  }
+  return d;
+}
+function unPorPoligono(lat,lon){
+  for(const f of UN_POLY)if(f.g.some(a=>dentroAnel(lon,lat,a)))return {sigla:f.s,nome:f.n,fonte:'polígono'};
+  return null;
+}
+function unPorMunicipio(mun){
+  if(mun&&MUN_UN[mun])return {sigla:'',nome:MUN_UN[mun],fonte:'município'};
+  return null;
+}
+function resolverUN(){
+  est.un=unPorPoligono(est.lat,est.lon)||unPorMunicipio(est.municipio);
+  atualizaDestino();
+}
+function atualizaDestino(){
+  const d=document.getElementById('destinoUN'),s=d.querySelector('span');
+  d.classList.remove('fora');
+  let onde='';
+  if(est.un)onde=' <span class="chip-un">UN '+esc(est.un.nome)+(est.municipio?' · '+esc(est.municipio):'')+'</span>';
+  else if(est.municipio)onde=' <span class="chip-un pend">'+esc(est.municipio)+' · UN a confirmar</span>';
+  s.innerHTML='O aviso vai por e-mail ao gestor <b>'+esc(GESTOR)+'</b>.'+onde;
+}
+atualizaDestino();
+
+/* se o Leaflet não carregar (sem sinal), o app segue funcionando só com GPS */
+let mapa=null,pino=null;
+if(typeof L!=='undefined'){
+  mapa=L.map('mapa',{zoomControl:false}).setView([est.lat,est.lon],17);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Mapa © Esri | Endereços © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(mapa);
+  pino=L.marker([est.lat,est.lon],{draggable:true}).addTo(mapa);
+  pino.on('dragend',()=>{const p=pino.getLatLng();fixaLocal(p.lat,p.lng,true);});
+  mapa.on('click',e=>{pino.setLatLng(e.latlng);fixaLocal(e.latlng.lat,e.latlng.lng,true);});
+}else{
+  document.getElementById('mapa').innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--sutil);font-size:14.5px;padding:0 20px;text-align:center">Mapa indisponível agora (sem internet). Use "Usar minha localização": a posição do GPS vale do mesmo jeito.</div>';
+}
+
+let geoTimer=null;
+function fixaLocal(lat,lon,manual){
+  est.fixManual=!!manual;
+  est.lat=lat;est.lon=lon;est.gpsOk=true;
+  document.getElementById('erro3loc').style.display='none';
+  resolverUN();
+  atualizaEndereco('Confirmando o endereço…');
+  clearTimeout(geoTimer);
+  const seq=++est.geoSeq;
+  est.refinando=true;
+  geoTimer=setTimeout(async()=>{
+    const e=await geoReversa(lat,lon);
+    if(seq!==est.geoSeq)return;
+    est.refinando=false;
+    est.endereco=e?((e.rua?e.rua+', ':'')+(e.bairro?e.bairro+', ':'')+(e.municipio||'')):'';
+    est.municipio=e?e.municipio||'':'';
+    resolverUN();
+    atualizaEndereco();
+  },350);
+}
+function atualizaEndereco(msg){
+  const un=est.un?' <span class="chip-un">UN '+esc(est.un.nome)+'</span>':(est.municipio?' <span class="chip-un pend">UN a confirmar</span>':'');
+  document.getElementById('endTxt').innerHTML=(msg?msg:(est.endereco?'<b>'+esc(est.endereco)+'</b>':'Arraste o pino até a obra ou toque no mapa'))+(msg?'':un);
+}
+
+let nomiProx=0;
+async function vezNominatim(){const agora=Date.now(),espera=Math.max(0,nomiProx-agora);nomiProx=Math.max(agora,nomiProx)+1100;if(espera)await esperaMs(espera);}
+async function geoReversa(lat,lon){
+  try{
+    await vezNominatim();
+    const r=await fetch('https://nominatim.openstreetmap.org/reverse?lat='+lat+'&lon='+lon+'&format=jsonv2&accept-language=pt-BR&zoom=17');
+    if(!r.ok)throw 0;
+    const a=(await r.json()).address||{};
+    const bairro=a.suburb||a.neighbourhood||'',municipio=a.city||a.town||a.village||'',distrito=a.city_district||'';
+    const igual=(x,y)=>x.trim().toLowerCase()===y.trim().toLowerCase();
+    const acrescenta=distrito&&!igual(distrito,bairro)&&!igual(distrito,municipio);
+    return {rua:a.road||'',bairro:acrescenta?(bairro?bairro+' ('+distrito+')':distrito):bairro,municipio:municipio};
+  }catch(e){}
+  try{
+    const r=await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat+'&longitude='+lon+'&localityLanguage=pt');
+    if(!r.ok)throw 0;
+    const j=await r.json();
+    const adm=(j.localityInfo&&j.localityInfo.administrative)||[];
+    const n=l=>{const x=adm.find(a=>a.adminLevel===l);return x?x.name:'';};
+    return {rua:'',bairro:n(10),municipio:n(8)||j.locality||''};
+  }catch(e){}
+  return null;
+}
+
+/* GPS com diagnóstico (herdado do Vazamento) */
+const UA=navigator.userAgent;
+const emOutroApp=/; wv\)|FBAN|FBAV|Instagram|Line\/|WhatsApp/i.test(UA)||(/iPhone|iPad/.test(UA)&&/AppleWebKit/.test(UA)&&!/Safari\//.test(UA));
+const navNome=/CriOS|Chrome/.test(UA)?'Chrome':(/Safari/.test(UA)?'Safari':'outro');
+let diagPerm='?',diagErro='nenhum';
+async function diag(fase){
+  try{if(navigator.permissions&&navigator.permissions.query)diagPerm=(await navigator.permissions.query({name:'geolocation'})).state;}catch(e){}
+  document.getElementById('diag').textContent='info técnica: '+fase+' · https '+(window.isSecureContext?'sim':'não')+' · permissão '+diagPerm+' · '+navNome+(emOutroApp?' (dentro de outro app)':'')+' · erro '+diagErro;
+}
+function pedirGps(automatico){
+  if(!navigator.geolocation){
+    atualizaEndereco('Seu navegador não tem GPS. Toque no mapa para marcar o local da obra.');
+    return;
+  }
+  if(emOutroApp&&!automatico){
+    atualizaEndereco('O link abriu dentro de outro aplicativo. Toque no menu de três pontos e escolha "Abrir no navegador" para o GPS funcionar. Enquanto isso, toque no mapa para marcar o local.');
+  }else{
+    atualizaEndereco(automatico?'Localizando você no mapa…':'Ligando o GPS. Aguarde alguns segundos…');
+  }
+  diag('pedindo');
+  const achou=p=>{
+    diagErro='nenhum';diag('achou');
+    est.gpsLat=p.coords.latitude;est.gpsLon=p.coords.longitude;
+    if(pino)pino.setLatLng([p.coords.latitude,p.coords.longitude]);
+    if(mapa)mapa.setView([p.coords.latitude,p.coords.longitude],18);
+    fixaLocal(p.coords.latitude,p.coords.longitude,false);
+  };
+  const falhou=err=>{
+    const code=err&&err.code;
+    diagErro=code===1?'1 (bloqueado)':code===2?'2 (sem sinal)':code===3?'3 (tempo)':'?';diag('falhou');
+    if(!window.isSecureContext){
+      atualizaEndereco('Nesta versão local o GPS não funciona (ele só liga com o app publicado na internet). Toque no mapa e arraste o pino para marcar o local.');
+    }else if(code===1){
+      atualizaEndereco('Seu celular bloqueou a localização para este site. Toque no cadeado ao lado do endereço do site e libere a Localização. Ou toque no mapa para marcar o local.');
+    }else if(code===2){
+      atualizaEndereco('Não encontramos sinal de GPS. Confira se a localização do celular está ligada ou toque no mapa para marcar o local.');
+    }else{
+      atualizaEndereco('O GPS demorou para responder. Tente de novo em "Usar minha localização" ou toque no mapa para marcar o local.');
+    }
+  };
+  navigator.geolocation.getCurrentPosition(achou,err=>{
+    if(err&&(err.code===2||err.code===3)){
+      diagErro='1ª tentativa '+err.code+', tentando de novo';diag('repetindo');
+      navigator.geolocation.getCurrentPosition(achou,falhou,{enableHighAccuracy:false,timeout:12000,maximumAge:60000});
+    }else falhou(err);
+  },{enableHighAccuracy:true,timeout:8000,maximumAge:0});
+}
+
+/* ========== fotos com carimbo ========== */
+const ROTULOS=['Frente da obra','Placa da construtora','Hidrômetro'];
+function verFoto(url){
+  const v=document.getElementById('visor');
+  v.querySelector('img').src=url;
+  v.querySelector('.dica').textContent='A data, a hora e a posição ficam gravadas na parte de baixo da foto';
+  v.classList.remove('oculta');
+}
+function abrirCamera(slot){
+  if(est.fotos[slot]){verFoto(est.fotos[slot].url);return;}
+  if(Date.now()<est.ocupadoAte)return;
+  est.slot=slot;
+  document.getElementById('cam').click();
+}
+document.getElementById('cam').addEventListener('change',e=>{
+  const f=e.target.files[0];
+  e.target.value='';
+  if(!f)return;
+  est.ocupadoAte=Date.now()+9000;
+  const slotFoto=est.slot,quandoFoto=new Date();
+  const img=new Image();
+  img.onload=async()=>{
+    const max=1280,esc0=Math.min(1,max/Math.max(img.width,img.height));
+    const c=document.createElement('canvas');
+    c.width=Math.round(img.width*esc0);c.height=Math.round(img.height*esc0);
+    const g=c.getContext('2d');
+    g.drawImage(img,0,0,c.width,c.height);
+    const agora=quandoFoto;
+    const fh=Math.max(22,Math.round(Math.min(c.width,c.height)*0.045));
+    g.font='700 '+fh+'px system-ui,sans-serif';
+    const linhas=[agora.toLocaleDateString('pt-BR')+'  '+agora.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})];
+    if(est.gpsLat!=null)linhas.push('GPS '+est.gpsLat.toFixed(5)+', '+est.gpsLon.toFixed(5));
+    const barra=fh*(linhas.length+0.9);
+    g.fillStyle='rgba(11,31,51,0.78)';
+    g.fillRect(0,c.height-barra,c.width,barra);
+    g.fillStyle='#fff';
+    g.font='700 '+fh+'px system-ui,sans-serif';
+    linhas.forEach((l,i)=>g.fillText(l,fh*0.6,c.height-barra+fh*(i+1.15)));
+    const url=c.toDataURL('image/jpeg',0.82);
+    est.fotos[slotFoto]={url,quando:agora,rotulo:ROTULOS[slotFoto]};
+    document.getElementById('erro1').style.display='none';
+    const slotEl=document.getElementById('slot'+slotFoto);
+    slotEl.innerHTML='<img src="'+url+'" alt="'+ROTULOS[slotFoto]+'"><button class="rm" onclick="event.stopPropagation();removeFoto('+slotFoto+')">✕</button>';
+    URL.revokeObjectURL(img.src);
+    est.ocupadoAte=0;
+  };
+  img.onerror=()=>{URL.revokeObjectURL(img.src);est.ocupadoAte=0;};
+  img.src=URL.createObjectURL(f);
+});
+document.querySelectorAll('.foto-slot').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();}}));
+function removeFoto(slot){
+  est.fotos[slot]=null;
+  const s=document.getElementById('slot'+slot);
+  const icos=['📷','🏷️','🔢'];
+  s.innerHTML='<span class="cam">'+icos[slot]+'</span><span>'+(slot===0?'Tirar foto':'Opcional')+'</span>';
+}
+
+/* ========== identificação lembrada ========== */
+function salvaRegistro(nome,fone,unidade){
+  try{localStorage.setItem('emp_registro',JSON.stringify({nome,fone,unidade}));}catch(e){}
+}
+(function carregaRegistro(){
+  try{
+    const r=JSON.parse(localStorage.getItem('emp_registro'));
+    if(!r)return;
+    document.getElementById('nome').value=r.nome||'';
+    document.getElementById('fone').value=r.fone||'';
+    document.getElementById('unidade').value=r.unidade||'';
+  }catch(e){}
+})();
+
+/* ========== envio ========== */
+function validaIdent(){
+  const nome=document.getElementById('nome').value.trim();
+  const fone=document.getElementById('fone').value.trim();
+  const unidade=document.getElementById('unidade').value.trim().toUpperCase().replace(/\s+/g,'');
+  if(nome.split(/\s+/).length<2||fone.replace(/\D/g,'').length<10||unidade.length<2)return null;
+  return {nome,fone,unidade};
+}
+function distanciaM(a,b,c,d){
+  const R=6371000,r=Math.PI/180;
+  const x=(c-a)*r,y=(d-b)*r*Math.cos((a+c)/2*r);
+  return Math.round(R*Math.sqrt(x*x+y*y));
+}
+async function enviar(){
+  const id=validaIdent();
+  if(!id){document.getElementById('erro3').style.display='block';return;}
+  if(!est.gpsOk){document.getElementById('erro3loc').style.display='block';return;}
+  salvaRegistro(id.nome,id.fone,id.unidade);
+  const btn=document.getElementById('btnEnviar');
+  btn.disabled=true;btn.textContent='Enviando…';
+  const agora=new Date();
+  const quando=agora.toLocaleDateString('pt-BR')+' '+agora.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  if(!est.protoAtual)est.protoAtual='EMP-'+agora.getFullYear()+'-'+String(Math.floor(100000+Math.random()*899999));
+  const proto=est.protoAtual;
+  const fotosEnvio=est.fotos.filter(Boolean).map((f,i)=>({nome:proto+'-'+(i+1)+'.jpg',rotulo:f.rotulo,conteudo:f.url.split(',')[1]}));
+  const pacote={
+    app:'eu-vi-um-empreendimento',versao:'0.2',
+    protocolo:proto,
+    tipo:est.tipo,estagio:est.estagio,porte:est.porte||'não informado',
+    hidrometroVisivel:est.hidro==='sim',
+    hidrometroNumero:est.hidro==='sim'?document.getElementById('hidroNum').value.trim():'',
+    observacao:document.getElementById('obs').value.trim(),
+    local:est.endereco,municipio:est.municipio,
+    un:est.un?est.un.nome:'A CONFIRMAR',unFonte:est.un?est.un.fonte:'',gestor:GESTOR,
+    lat:est.lat,lon:est.lon,
+    gpsLat:est.gpsLat,gpsLon:est.gpsLon,
+    distPinoGpsM:est.gpsLat!=null?distanciaM(est.gpsLat,est.gpsLon,est.lat,est.lon):null,
+    localFonte:(est.gpsLat==null||est.fixManual)?'pino':'gps',
+    nome:id.nome,telefone:id.fone,unidade:id.unidade,
+    registradoEm:quando,
+    fotos:fotosEnvio
+  };
+  let rascunho=false;
+  if(FLUXO_URL){
+    try{
+      const ctl=new AbortController();
+      const tempo=setTimeout(()=>ctl.abort(),30000);
+      const r=await fetch(FLUXO_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pacote),signal:ctl.signal});
+      clearTimeout(tempo);
+      if(!r.ok)throw new Error('HTTP '+r.status);
+    }catch(e){
+      btn.disabled=false;btn.textContent='Tentar enviar novamente';
+      const er=document.getElementById('erro3');
+      er.textContent='Não foi possível enviar agora. Confira a conexão e toque em "Tentar enviar novamente". Os dados continuam preenchidos.';
+      er.style.display='block';
+      return;
+    }
+  }else{
+    rascunho=true;
+    console.log('RASCUNHO: pacote que seria enviado ao Power Automate:',pacote);
+    await esperaMs(600);
+  }
+  btn.disabled=false;btn.textContent='Enviar apontamento';
+  document.getElementById('protoTxt').textContent=proto;
+  const fotos=est.fotos.filter(Boolean).length;
+  const linhas=[
+    ['Tipo', est.tipo+' · '+est.estagio],
+    ['Tamanho', pacote.porte],
+    ['Hidrômetro', est.hidro==='sim'?(pacote.hidrometroNumero||'visível (foto)'):'não visto'],
+    ['Local', est.endereco||(est.lat.toFixed(5)+', '+est.lon.toFixed(5))],
+    ['UN', pacote.un],
+    ['Enviado para', GESTOR],
+    ['Fotos', fotos+' foto'+(fotos>1?'s':'')+' com data e hora'],
+    ['Registrado em', quando],
+    ['Por', id.nome+' · '+id.unidade]
+  ];
+  document.getElementById('reciboDet').innerHTML=linhas.map(l=>'<div><span>'+l[0]+'</span><b>'+esc(l[1])+'</b></div>').join('');
+  const st=document.getElementById('statusEnvio');
+  if(rascunho){
+    st.textContent='🧪 Rascunho: envio ao Power Automate ainda não ligado';
+    st.classList.add('rascunho');
+    document.getElementById('reciboMsg').textContent='Versão de rascunho: nada foi enviado. Guarde o número do protocolo:';
+  }else{
+    st.textContent='📬 E-mail enviado com as fotos';
+    st.classList.remove('rascunho');
+    document.getElementById('reciboMsg').textContent='O gestor Alexandre Marques recebeu o aviso por e-mail. Guarde o número do protocolo:';
+  }
+  irPara(4);
+}
+function reiniciar(){
+  est.fotos=[null,null,null];est.tipo=null;est.estagio=null;est.porte=null;est.hidro=null;est.protoAtual=null;
+  [0,1,2].forEach(removeFoto);
+  document.querySelectorAll('.opcao.sel,.cartao.sel').forEach(x=>x.classList.remove('sel'));
+  document.querySelectorAll('h3.secao.ok').forEach(x=>x.classList.remove('ok'));
+  atualizaDestino();
+  document.getElementById('hidroNum').value='';document.getElementById('obs').value='';
+  document.getElementById('hidroNumCaixa').classList.add('oculta');
+  irPara(1);
+}
+</script>
+</body>
+</html>
