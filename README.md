@@ -53,7 +53,7 @@ PWA de arquivo único (`index.html`), mesma base comprovada do **Eu vi um Vazame
 ## Entregas
 - [x] Rascunho do app (telas, captura, carimbo, UN, protocolo, modo rascunho)
 - [x] Base inicial: polígono e municípios da UN Leste (do app Vazamento); destino único Alexandre Marques
-- [ ] Repositório GitHub + Pages + ícones
+- [x] Repositório GitHub + Pages + ícones: https://zamorarod.github.io/eu-vi-um-empreendimento/
 - [ ] Fluxo Power Automate + Lista/biblioteca SharePoint
 - [ ] Ligar `FLUXO_URL` e testar ponta a ponta
 - [ ] Painel (visões da Lista → Power BI)
