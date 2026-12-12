@@ -1,4 +1,4 @@
-# Eu Vi um Empreendimento: rascunho 0.3
+# Eu Vi um Empreendimento: versão 0.4
 
 App interno Sabesp: o empregado aponta uma obra em construção (foto + GPS) para mapear a virada do cadastro comercial de "industrial" (em obras) para "residencial".
 
@@ -17,11 +17,11 @@ PWA de arquivo único (`index.html`), mesma base comprovada do **Eu vi um Vazame
 - Sem internet/Leaflet, o app segue funcionando só com o GPS.
 
 ## Contrato de dados (POST JSON → Power Automate)
-`FLUXO_URL` em `index.html` (vazio = modo rascunho, não envia; o pacote sai no console).
+`FLUXO_URL` em `index.html` (ligado ao fluxo "Eu Vi um Empreendimento - Entrada"; vazio = modo rascunho).
 
 ```json
 {
-  "app": "eu-vi-um-empreendimento", "versao": "0.3",
+  "app": "eu-vi-um-empreendimento", "versao": "0.4",
   "protocolo": "EMP-2026-123456",
   "tipo": "Prédio residencial",
   "estagio": "Estrutura subindo",
@@ -54,7 +54,7 @@ PWA de arquivo único (`index.html`), mesma base comprovada do **Eu vi um Vazame
 - [x] Rascunho do app (telas, captura, carimbo, UN, protocolo, modo rascunho)
 - [x] Base inicial: polígono e municípios da UN Leste (do app Vazamento); destino único Alexandre Marques
 - [x] Repositório GitHub + Pages + ícones: https://zamorarod.github.io/eu-vi-um-empreendimento/
-- [ ] Fluxo Power Automate + Lista/biblioteca SharePoint (roteiro pronto: docs/roteiro-power-automate.md)
-- [ ] Ligar `FLUXO_URL` e testar ponta a ponta
+- [x] Fluxo Power Automate + Lista SharePoint, com validação de entrada (roteiro: docs/roteiro-power-automate.md)
+- [x] `FLUXO_URL` ligado e testado ponta a ponta
 - [ ] Painel (visões da Lista → Power BI)
 - [ ] Offline (service worker do vistorias-campo), fase 2

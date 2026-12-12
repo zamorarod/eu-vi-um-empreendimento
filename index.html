@@ -239,7 +239,7 @@
     <button class="btn" onclick="reiniciar()">Registrar outro empreendimento</button>
   </div>
 </main>
-<footer>Eu Vi um Empreendimento · uso interno Sabesp<br>rascunho 0.3 · 12/12/2026</footer>
+<footer>Eu Vi um Empreendimento · uso interno Sabesp<br>versão 0.4 · 12/12/2026</footer>
 </div>
 
 <div id="visor" class="oculta" onclick="this.classList.add('oculta')">
@@ -251,7 +251,7 @@
    FLUXO_URL: endereço do fluxo Power Automate (trigger HTTP). Vazio = modo rascunho (não envia).
    Os destinatários do e-mail são definidos DENTRO do fluxo, nunca pelo app.
    GESTOR: nome exibido no app, apenas informativo. */
-const FLUXO_URL='';
+const FLUXO_URL='https://default5f9d74c8ec924488a2c7bdce634262.fa.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/31/workflows/e50efbb4bfe44d6ab37b551cc661b7cb/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=_U1xJQ1R_L5J3XF4h4P4w-Ert-2uFoDjQSdiCsk_V1c';
 const GESTOR='Alexandre Marques';
 
 /* Base de Unidades de Negócio.
@@ -562,7 +562,7 @@ async function enviar(){
   const proto=est.protoAtual;
   const fotosEnvio=est.fotos.filter(Boolean).map((f,i)=>({nome:proto+'-'+(i+1)+'.jpg',rotulo:f.rotulo,conteudo:f.url.split(',')[1]}));
   const pacote={
-    app:'eu-vi-um-empreendimento',versao:'0.3',
+    app:'eu-vi-um-empreendimento',versao:'0.4',
     protocolo:proto,
     tipo:est.tipo,estagio:est.estagio,porte:est.porte||'não informado',
     hidrometroVisivel:est.hidro==='sim',
