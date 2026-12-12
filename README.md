@@ -1,11 +1,11 @@
-# Eu Vi um Empreendimento: rascunho 0.2
+# Eu Vi um Empreendimento: rascunho 0.3
 
 App interno Sabesp: o empregado aponta uma obra em construção (foto + GPS) para mapear a virada do cadastro comercial de "industrial" (em obras) para "residencial".
 
 PWA de arquivo único (`index.html`), mesma base comprovada do **Eu vi um Vazamento** (Leaflet, carimbo nas fotos, geocodificação Nominatim/BigDataCloud, GPS com diagnóstico), hospedagem no GitHub Pages.
 
 ## Fluxo de telas
-1. **Fotos**: Frente da obra (obrigatória) · Placa da construtora (opcional) · Hidrômetro (opcional). Carimbo com data/hora/GPS.
+1. **Fotos**: Frente da obra em até 3 ângulos (1 obrigatória, 2ª incentivada) · Placa da construtora (opcional) · Hidrômetro (opcional). Carimbo com data/hora/GPS.
 2. **Investigação rápida**, tudo em toques: tipo de obra, estágio, porte estimado, hidrômetro visível (+ nº se legível), observação curta.
 3. **Onde e quem viu**: mapa com pino ajustável, endereço, UN detectada; nome/telefone/unidade lembrados no aparelho.
 4. **Recibo**: protocolo `EMP-AAAA-NNNNNN` + resumo.
@@ -21,7 +21,7 @@ PWA de arquivo único (`index.html`), mesma base comprovada do **Eu vi um Vazame
 
 ```json
 {
-  "app": "eu-vi-um-empreendimento", "versao": "0.2",
+  "app": "eu-vi-um-empreendimento", "versao": "0.3",
   "protocolo": "EMP-2026-123456",
   "tipo": "Prédio residencial",
   "estagio": "Estrutura subindo",

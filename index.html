@@ -44,6 +44,10 @@
   .btn-gps{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border:1.5px solid var(--acento);border-radius:12px;background:var(--branco);color:var(--acento);font:600 17px var(--texto);cursor:pointer}
   .fotos{display:flex;flex-direction:column;gap:12px}
   .foto-linha{display:grid;grid-template-columns:104px 1fr;gap:13px;align-items:center}
+  .bloco-frente{background:var(--branco);border:1.5px solid var(--fio);border-radius:16px;padding:13px 14px;display:flex;flex-direction:column;gap:11px;box-shadow:0 1px 2px rgba(11,31,51,.04)}
+  .fotos-frente{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .fotos-frente .foto-slot{background:var(--papel)}
+  .foto-slot i{font-style:normal;font-size:11.5px;color:#8A97A0;font-weight:600;display:block;text-align:center}
   .foto-slot{aspect-ratio:4/3;border:2px dashed #A6B3BA;border-radius:14px;background:var(--branco);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--sutil);font-size:13px;cursor:pointer;overflow:hidden;position:relative}
   .foto-slot .cam{font-size:26px}
   .foto-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -115,23 +119,28 @@
 <main id="t1">
   <p class="passo"><span class="rotulo">Passo 1 de 3 · Fotos</span><span class="trilha"><span class="seg on"></span><span class="seg"></span><span class="seg"></span></span></p>
   <h2>Registre a obra que <span class="junto">você viu</span></h2>
-  <p class="ajuda">Leva menos de 2 minutos. Só a foto da frente é obrigatória, e as outras ajudam muito a investigação.</p>
+  <p class="ajuda">Leva menos de 2 minutos. Tire a frente da obra de 2 ângulos quando der; as outras fotos ajudam a investigação.</p>
   <div class="fotos">
-    <div class="foto-linha">
-      <div class="foto-slot" id="slot0" role="button" tabindex="0" onclick="abrirCamera(0)"><span class="cam">📷</span><span>Tirar foto</span></div>
-      <div class="foto-rotulo"><b>Frente da obra</b><span>Fachada ou tapume, mostrando o andamento. Sai com data, hora e local.</span></div>
+    <div class="bloco-frente">
+      <div class="foto-rotulo"><b>Frente da obra</b><span>Fachada ou tapume, mostrando o andamento. Duas fotos de ângulos diferentes contam muito mais que uma. Saem com data, hora e local.</span></div>
+      <div class="fotos-frente">
+        <div class="foto-slot" id="slot0" role="button" tabindex="0" onclick="abrirCamera(0)"><span class="cam">📷</span><span>Tirar foto</span></div>
+        <div class="foto-slot" id="slot1" role="button" tabindex="0" onclick="abrirCamera(1)"><span class="cam">📷</span><span>Ângulo 2<i>ideal</i></span></div>
+        <div class="foto-slot" id="slot2" role="button" tabindex="0" onclick="abrirCamera(2)"><span class="cam">📷</span><span>Ângulo 3<i>opcional</i></span></div>
+      </div>
     </div>
     <div class="foto-linha">
-      <div class="foto-slot" id="slot1" role="button" tabindex="0" onclick="abrirCamera(1)"><span class="cam">🏷️</span><span>Opcional</span></div>
+      <div class="foto-slot" id="slot3" role="button" tabindex="0" onclick="abrirCamera(3)"><span class="cam">🏷️</span><span>Opcional</span></div>
       <div class="foto-rotulo"><b>Placa da construtora</b><span>A placa tem o nome do empreendimento e o nº de unidades.</span></div>
     </div>
     <div class="foto-linha">
-      <div class="foto-slot" id="slot2" role="button" tabindex="0" onclick="abrirCamera(2)"><span class="cam">🔢</span><span>Opcional</span></div>
+      <div class="foto-slot" id="slot4" role="button" tabindex="0" onclick="abrirCamera(4)"><span class="cam">🔢</span><span>Opcional</span></div>
       <div class="foto-rotulo"><b>Hidrômetro</b><span>Se houver hidrômetro visível, fotografe o número dele.</span></div>
     </div>
   </div>
   <div class="erro-msg" id="erro1">Tire ao menos a foto da frente da obra.</div>
-  <button class="btn" onclick="depoisFotos()">Continuar ›</button>
+  <div class="destino fora oculta" id="avisoFoto">💡 <span>Só uma foto da frente? Se der, tire mais uma de outro ângulo. Ou toque de novo em Continuar.</span></div>
+  <button class="btn" id="btnFotos" onclick="depoisFotos()">Continuar ›</button>
   <input type="file" id="cam" accept="image/*" capture="environment" class="oculta">
 </main>
 
@@ -230,7 +239,7 @@
     <button class="btn" onclick="reiniciar()">Registrar outro empreendimento</button>
   </div>
 </main>
-<footer>Eu Vi um Empreendimento · uso interno Sabesp<br>rascunho 0.2 · 12/12/2026</footer>
+<footer>Eu Vi um Empreendimento · uso interno Sabesp<br>rascunho 0.3 · 12/12/2026</footer>
 </div>
 
 <div id="visor" class="oculta" onclick="this.classList.add('oculta')">
@@ -256,9 +265,9 @@ const MUN_UN={ // SEMENTE (validar com a base oficial antes de publicar)
   'Santa Isabel':'Leste','Suzano':'Leste'
 };
 
-const est={fotos:[null,null,null],slot:0,lat:-23.55,lon:-46.63,gpsOk:false,gpsPedido:false,gpsLat:null,gpsLon:null,
+const est={fotos:[null,null,null,null,null],slot:0,lat:-23.55,lon:-46.63,gpsOk:false,gpsPedido:false,gpsLat:null,gpsLon:null,
   fixManual:false,endereco:'',municipio:'',un:null,geoSeq:0,refinando:false,ocupadoAte:0,protoAtual:null,
-  tipo:null,estagio:null,porte:null,hidro:null};
+  tipo:null,estagio:null,porte:null,hidro:null,soUmaOk:false};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const esperaMs=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -290,8 +299,20 @@ ligaGrupo('gHidro','sHidro',v=>{
 });
 
 function depoisFotos(){
-  if(!est.fotos[0]){document.getElementById('erro1').style.display='block';return;}
+  const frente=est.fotos.slice(0,3).filter(Boolean).length;
+  if(!frente){document.getElementById('erro1').style.display='block';return;}
+  if(frente===1&&!est.soUmaOk){
+    est.soUmaOk=true;
+    document.getElementById('avisoFoto').classList.remove('oculta');
+    document.getElementById('btnFotos').textContent='Continuar com 1 foto ›';
+    return;
+  }
   irPara(2);
+}
+function resetAvisoFoto(){
+  est.soUmaOk=false;
+  document.getElementById('avisoFoto').classList.add('oculta');
+  document.getElementById('btnFotos').textContent='Continuar ›';
 }
 function depoisInvestigacao(){
   if(!est.tipo||!est.estagio){document.getElementById('erro2').style.display='block';return;}
@@ -439,7 +460,13 @@ function pedirGps(automatico){
 }
 
 /* ========== fotos com carimbo ========== */
-const ROTULOS=['Frente da obra','Placa da construtora','Hidrômetro'];
+const ROTULOS=['Frente da obra (ângulo 1)','Frente da obra (ângulo 2)','Frente da obra (ângulo 3)','Placa da construtora','Hidrômetro'];
+const SLOT_HTML=[
+  '<span class="cam">📷</span><span>Tirar foto</span>',
+  '<span class="cam">📷</span><span>Ângulo 2<i>ideal</i></span>',
+  '<span class="cam">📷</span><span>Ângulo 3<i>opcional</i></span>',
+  '<span class="cam">🏷️</span><span>Opcional</span>',
+  '<span class="cam">🔢</span><span>Opcional</span>'];
 function verFoto(url){
   const v=document.getElementById('visor');
   v.querySelector('img').src=url;
@@ -479,6 +506,7 @@ document.getElementById('cam').addEventListener('change',e=>{
     const url=c.toDataURL('image/jpeg',0.82);
     est.fotos[slotFoto]={url,quando:agora,rotulo:ROTULOS[slotFoto]};
     document.getElementById('erro1').style.display='none';
+    resetAvisoFoto();
     const slotEl=document.getElementById('slot'+slotFoto);
     slotEl.innerHTML='<img src="'+url+'" alt="'+ROTULOS[slotFoto]+'"><button class="rm" onclick="event.stopPropagation();removeFoto('+slotFoto+')">✕</button>';
     URL.revokeObjectURL(img.src);
@@ -490,9 +518,8 @@ document.getElementById('cam').addEventListener('change',e=>{
 document.querySelectorAll('.foto-slot').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();}}));
 function removeFoto(slot){
   est.fotos[slot]=null;
-  const s=document.getElementById('slot'+slot);
-  const icos=['📷','🏷️','🔢'];
-  s.innerHTML='<span class="cam">'+icos[slot]+'</span><span>'+(slot===0?'Tirar foto':'Opcional')+'</span>';
+  document.getElementById('slot'+slot).innerHTML=SLOT_HTML[slot];
+  resetAvisoFoto();
 }
 
 /* ========== identificação lembrada ========== */
@@ -535,7 +562,7 @@ async function enviar(){
   const proto=est.protoAtual;
   const fotosEnvio=est.fotos.filter(Boolean).map((f,i)=>({nome:proto+'-'+(i+1)+'.jpg',rotulo:f.rotulo,conteudo:f.url.split(',')[1]}));
   const pacote={
-    app:'eu-vi-um-empreendimento',versao:'0.2',
+    app:'eu-vi-um-empreendimento',versao:'0.3',
     protocolo:proto,
     tipo:est.tipo,estagio:est.estagio,porte:est.porte||'não informado',
     hidrometroVisivel:est.hidro==='sim',
@@ -599,8 +626,8 @@ async function enviar(){
   irPara(4);
 }
 function reiniciar(){
-  est.fotos=[null,null,null];est.tipo=null;est.estagio=null;est.porte=null;est.hidro=null;est.protoAtual=null;
-  [0,1,2].forEach(removeFoto);
+  est.fotos=[null,null,null,null,null];est.tipo=null;est.estagio=null;est.porte=null;est.hidro=null;est.protoAtual=null;
+  [0,1,2,3,4].forEach(removeFoto);
   document.querySelectorAll('.opcao.sel,.cartao.sel').forEach(x=>x.classList.remove('sel'));
   document.querySelectorAll('h3.secao.ok').forEach(x=>x.classList.remove('ok'));
   atualizaDestino();
