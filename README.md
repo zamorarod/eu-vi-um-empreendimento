@@ -1,4 +1,4 @@
-# Eu Vi um Empreendimento: versão 0.4
+# Eu Vi um Empreendimento: versão 0.5
 
 App interno Sabesp: o empregado aponta uma obra em construção (foto + GPS) para mapear a virada do cadastro comercial de "industrial" (em obras) para "residencial".
 
@@ -21,7 +21,7 @@ PWA de arquivo único (`index.html`), mesma base comprovada do **Eu vi um Vazame
 
 ```json
 {
-  "app": "eu-vi-um-empreendimento", "versao": "0.4",
+  "app": "eu-vi-um-empreendimento", "versao": "0.5",
   "protocolo": "EMP-2026-123456",
   "tipo": "Prédio residencial",
   "estagio": "Estrutura subindo",

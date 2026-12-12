@@ -239,7 +239,7 @@
     <button class="btn" onclick="reiniciar()">Registrar outro empreendimento</button>
   </div>
 </main>
-<footer>Eu Vi um Empreendimento · uso interno Sabesp<br>versão 0.4 · 12/12/2026</footer>
+<footer>Eu Vi um Empreendimento · uso interno Sabesp<br>versão 0.5 · 12/12/2026</footer>
 </div>
 
 <div id="visor" class="oculta" onclick="this.classList.add('oculta')">
@@ -544,6 +544,13 @@ function validaIdent(){
   if(nome.split(/\s+/).length<2||fone.replace(/\D/g,'').length<10||unidade.length<2)return null;
   return {nome,fone,unidade};
 }
+/* texto livre seguro para o fluxo: sem quebras de linha, aspas duplas ou barras invertidas,
+   que quebrariam o JSON montado no Power Automate e fariam o apontamento se perder */
+function limpa(s,max){
+  let t=String(s==null?'':s).replace(/[\r\n\t]+/g,' / ').replace(/"/g,"'").replace(/\\/g,'/').replace(/\s{2,}/g,' ').trim();
+  t=t.replace(/^\/\s*|\s*\/$/g,'').trim();
+  return max?t.slice(0,max):t;
+}
 function distanciaM(a,b,c,d){
   const R=6371000,r=Math.PI/180;
   const x=(c-a)*r,y=(d-b)*r*Math.cos((a+c)/2*r);
@@ -562,19 +569,19 @@ async function enviar(){
   const proto=est.protoAtual;
   const fotosEnvio=est.fotos.filter(Boolean).map((f,i)=>({nome:proto+'-'+(i+1)+'.jpg',rotulo:f.rotulo,conteudo:f.url.split(',')[1]}));
   const pacote={
-    app:'eu-vi-um-empreendimento',versao:'0.4',
+    app:'eu-vi-um-empreendimento',versao:'0.5',
     protocolo:proto,
-    tipo:est.tipo,estagio:est.estagio,porte:est.porte||'não informado',
+    tipo:est.tipo,estagio:est.estagio,porte:est.porte||'não sei',
     hidrometroVisivel:est.hidro==='sim',
-    hidrometroNumero:est.hidro==='sim'?document.getElementById('hidroNum').value.trim():'',
-    observacao:document.getElementById('obs').value.trim(),
-    local:est.endereco,municipio:est.municipio,
+    hidrometroNumero:est.hidro==='sim'?limpa(document.getElementById('hidroNum').value,40):'',
+    observacao:limpa(document.getElementById('obs').value,240),
+    local:limpa(est.endereco,250),municipio:limpa(est.municipio,100),
     un:est.un?est.un.nome:'A CONFIRMAR',unFonte:est.un?est.un.fonte:'',gestor:GESTOR,
     lat:est.lat,lon:est.lon,
     gpsLat:est.gpsLat,gpsLon:est.gpsLon,
     distPinoGpsM:est.gpsLat!=null?distanciaM(est.gpsLat,est.gpsLon,est.lat,est.lon):null,
     localFonte:(est.gpsLat==null||est.fixManual)?'pino':'gps',
-    nome:id.nome,telefone:id.fone,unidade:id.unidade,
+    nome:limpa(id.nome,120),telefone:limpa(id.fone,30),unidade:limpa(id.unidade,10),
     registradoEm:quando,
     fotos:fotosEnvio
   };
