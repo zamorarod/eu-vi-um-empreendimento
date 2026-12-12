@@ -239,7 +239,7 @@
     <button class="btn" onclick="reiniciar()">Registrar outro empreendimento</button>
   </div>
 </main>
-<footer>Eu Vi um Empreendimento · uso interno Sabesp<br>versão 0.5 · 12/12/2026</footer>
+<footer>Eu Vi um Empreendimento · uso interno Sabesp<br>versão 0.6 · 12/12/2026</footer>
 </div>
 
 <div id="visor" class="oculta" onclick="this.classList.add('oculta')">
@@ -569,7 +569,7 @@ async function enviar(){
   const proto=est.protoAtual;
   const fotosEnvio=est.fotos.filter(Boolean).map((f,i)=>({nome:proto+'-'+(i+1)+'.jpg',rotulo:f.rotulo,conteudo:f.url.split(',')[1]}));
   const pacote={
-    app:'eu-vi-um-empreendimento',versao:'0.5',
+    app:'eu-vi-um-empreendimento',versao:'0.6',
     protocolo:proto,
     tipo:est.tipo,estagio:est.estagio,porte:est.porte||'não sei',
     hidrometroVisivel:est.hidro==='sim',
@@ -589,14 +589,17 @@ async function enviar(){
   if(FLUXO_URL){
     try{
       const ctl=new AbortController();
-      const tempo=setTimeout(()=>ctl.abort(),30000);
+      // o fluxo só responde 200 depois de gravar o apontamento na lista; qualquer outra resposta é falha
+      const tempo=setTimeout(()=>ctl.abort(),60000);
       const r=await fetch(FLUXO_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pacote),signal:ctl.signal});
       clearTimeout(tempo);
-      if(!r.ok)throw new Error('HTTP '+r.status);
+      if(r.status!==200)throw new Error('HTTP '+r.status);
     }catch(e){
+      // nova tentativa ganha protocolo novo: as fotos do protocolo anterior podem já estar salvas e bloqueariam a regravação
+      est.protoAtual=null;
       btn.disabled=false;btn.textContent='Tentar enviar novamente';
       const er=document.getElementById('erro3');
-      er.textContent='Não foi possível enviar agora. Confira a conexão e toque em "Tentar enviar novamente". Os dados continuam preenchidos.';
+      er.textContent='O apontamento não foi registrado. Confira a conexão e toque em "Tentar enviar novamente". Os dados continuam preenchidos.';
       er.style.display='block';
       return;
     }
